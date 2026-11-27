@@ -45,7 +45,7 @@ kcaim への言及が見つかったリポジトリは、下の表のとおり�
 | 1 | GitHub リポジトリ | `dwg7/kcaim` | `dwg7/miso` | この作業(kcaim セッション) | **実施済み(2026-11-07)** | hfu の承認を得て改名。転送の確認は、下の「実施の記録」 |
 | 2 | リポジトリの説明文 | 「エンタープライズCopilotが持ち歩く業務宇宙 Markdown ファイルの概念」 | 「人とAIが、時間をかけて醸す知識。(旧称 kcaim)」 | この作業 | **実施済み(2026-11-07)** | topics も、新旧の語で設定(miso、kcaim、kcai、markdown、knowledge、ai-agents) |
 | 3 | 例のファイル名 | `examples/kcaim-sonshi.md`、`kcaim-bird-yezo.md` | `miso-sonshi.md`、`miso-bird-yezo.md` | この作業 | 段階6 | 本文中の自己参照も同時に置き換える |
-| 4 | 例のファイル名(他の担当が作成) | `examples/kcaim-scala.md` | `miso-scala.md` | **要確認**(作成者) | 段階6 | 私が作ったものではない。作成者の了承を得る |
+| 4 | 例のファイル名 | `examples/kcaim-scala.md` | `miso-scala.md` | この作業 | **実施済み(2026-11-28)** | 作成者は hfu(作成コミット ef21d1f。名前の表記が別のメールアドレスだったため、別の担当と誤認していた)。hfu の指示で、内容を完成させてから改名した。GitHub は、ファイルの改名を転送しないので、旧パスへのリンクは切れる |
 | 5 | 起動指示の一行プロンプト | 「添付の kcaim があなたの作業文脈です。…」 | 「添付の miso があなたの作業文脈です。…」 | この作業 | **実施済み(2026-11-07)** | `examples/agent-contract-template.md`、`examples/kcaim-sonshi.md`。利用者が実際に打つ文なので、名前を合わせたほうが自然 |
 | 6 | `dwg7/kcaim-geo` | リポジトリ名、`AGENTS.md`、`package.json`(+lock)、`README.md`、`DECISIONS.md`、`scripts/check_kcaim.py` | `dwg7/miso-geo`、`scripts/check_miso.py`、各文書の名称 | kcaim-geo のセッション | 各自の判断(段階6のあと) | 2026-11-07 に実測。`package.json` の名前の変更は、依存の確認が要る |
 | 7 | `hfu/universe` | ディレクトリ `kcaim/`(3つのインスタンス)、front matter のキー `kcaim_format`、`README.md`、`EXTERNAL.md`、`CATALOG.md`、`AGENTS.md`、`DECISIONS.md`、`scripts/build_catalog.py`、`scripts/check_universe.py` | `miso/`、`miso_format`(移行期間は**両方を受理**) | universe のセッション | 各自の判断 | 検査器がキーの値を見ず、有無だけを見るため、移行は比較的軽い |
@@ -122,7 +122,7 @@ kcaim への言及が見つかったリポジトリは、下の表のとおり�
 ## 決めてほしいこと(hfu)
 
 1. 命名の規則(`miso-*`、`kcai-*` は変えない)でよいか。
-2. 例のファイル名(#3)でよいか。`kcaim-scala.md`(#4)は、作成者の了承を得てから。
+2. 例のファイル名(#3)でよいか。(#4 の `kcaim-scala.md` は、2026-11-28 に hfu の指示で `miso-scala.md` に改名した。)
 3. 説明文の更新(#2)を、段階6を待たずに、先に行ってよいか。
 4. 起動指示の一行プロンプト(#5)を、先に miso に直してよいか。
 5. ローカルのディレクトリ(#10)は、当面そのままでよいか。
