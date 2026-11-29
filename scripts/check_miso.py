@@ -125,6 +125,8 @@ def check_objects(info, warnings):
         sys_text = '\n'.join('\n'.join(o[2]) for o in sys_rec)
         if '範囲外' not in sys_text and 'out-of-scope' not in sys_text:
             warnings.append('/system-record/ does not declare the out-of-scope')
+        if '公開範囲' not in sys_text and 'publication' not in sys_text:
+            warnings.append('/system-record/ does not declare the publication scope (公開範囲)')
         if 'concept-version' not in sys_text:
             warnings.append('/system-record/ has no concept-version declaration')
         if '観察者' not in sys_text and '外部観察' not in sys_text and '現地' not in sys_text and 'observer' not in sys_text:
