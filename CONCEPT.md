@@ -468,7 +468,7 @@ miso は、[dwg7/kcai](https://github.com/dwg7/kcai) の考え方を、エンタ
 
 1. `FORMAT.md`: 暫定の Markdown 規約と、成果物の契約(§4・§5 を具体化)。**初版を 2026-11-14 に置いた**
 2. `examples/minimal.md`: 意図的に小さい、有効な最小インスタンス
-3. `scripts/check_kcaim.py` と `.github/workflows/check.yml`: §5.3 の最小仕様(必須はエラー、参照解決・状態語・出典の要件は警告から)を実装した、標準ライブラリだけの軽い検査器。`dwg7/kcaim-geo` の `scripts/check_kcaim.py` と `hfu/universe` の `scripts/check_universe.py` が先行例になる
+3. `scripts/check_miso.py` と `.github/workflows/check.yml`: §5.3 の最小仕様(必須はエラー、参照解決・状態語・出典の要件は警告から)を実装した、標準ライブラリだけの軽い検査器。**実装済み**(検査器は 2026-11 から。CI は、`AI-RULES-REVIEW.md` の PR で提案)。`dwg7/kcaim-geo` の `scripts/check_kcaim.py`(現 `check_miso.py`) と `hfu/universe` の `scripts/check_universe.py` が先行例になる
 4. `ACCEPTANCE-TESTS.md`、`OPERATIONS.md`、`REFERENCE-CONCEPTS.md`
 5. `examples/hokkaido-dr-excerpt.md`: 匿名化した例。miso の普遍形ではなく**例**として明示する
 

@@ -1,0 +1,2 @@
+# Files that are mentioned on purpose although they are gone (old names kept as a record).
+examples/kcaim-scala.md   # MIGRATION.md table #4: the name before the rename on 2026-11-28
