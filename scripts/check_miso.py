@@ -8,6 +8,18 @@ Usage:
 
     python3 scripts/check_miso.py examples/*.md
     python3 scripts/check_miso.py --instance a.md b.md   # the files are ONE instance
+    python3 scripts/check_miso.py --trees 'miso/*.md' --unique-across patterns,themes miso/a.md
+
+Options:
+  --instance            the given files are ONE instance (uniqueness and
+                        references are checked across all of them)
+  --trees GLOB          the set of trees (independent instances) that
+                        `tree:/path` references may point to. Files matching
+                        GLOB are read for their paths; only the given files
+                        are reported. An unknown tree name becomes a warning.
+  --unique-across A,B   virtual paths whose first segment is A or B must not be
+                        defined in two different files of the trees (error).
+                        Other namespaces (/system-record/ ...) may repeat.
 
 Without --instance, every file is its own instance (virtual paths need to be
 unique only within a file). With --instance, uniqueness and references are
@@ -18,6 +30,7 @@ the file name without ".md". If that file is among the arguments, the path
 is checked; otherwise the reference is not checked.
 """
 
+import glob
 import os
 import re
 import sys
@@ -28,7 +41,7 @@ FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
 # Virtual path: first segment lowercase kebab, later segments [A-Za-z0-9._-]
 PATH_RE = re.compile(r'^/[a-z][a-z0-9\-]*(?:/[A-Za-z0-9._\-]+)*$')
 REF = re.compile(r'(?<![\w/:.\-])/[a-z][a-z0-9\-]*(?:/[A-Za-z0-9._\-]+)+')
-XREF = re.compile(r'(?<![\w\-])([a-z][a-z0-9\-]*):(/[a-z][a-z0-9\-]*(?:/[A-Za-z0-9._\-]+)+)')
+XREF = re.compile(r'(?<![\w/.\-])([a-z][a-z0-9\-]*):(/[a-z][a-z0-9\-]*(?:/[A-Za-z0-9._\-]+)+)')
 MAX_PATH = 200
 # Core namespaces (CONCEPT.md section 5). A reference is checked only if its
 # first segment is one of these or is used by a heading in the instance, so
@@ -179,7 +192,7 @@ def check_text(info, warnings):
             warnings.append('line %d: possible sensitive value (%s): %r' % (line, label, m.group(0)[:3] + '…'))
 
 
-def check_refs(info, pathset, trees, warnings):
+def check_refs(info, pathset, trees, warnings, known_trees=False):
     """pathset: virtual paths that resolve (this file, or the whole instance).
     trees: {tree name: set of paths} for files given on the command line."""
     def resolves(ref, ps):
@@ -195,7 +208,9 @@ def check_refs(info, pathset, trees, warnings):
             if ref.split('/')[1] in namespaces and not resolves(ref, pathset):
                 unresolved.setdefault(ref.rstrip('.,;:)'), n)
         for tree, ref in XREF.findall(ln):
-            if tree in trees and not resolves(ref, trees[tree]):
+            if known_trees and tree not in trees:
+                xunresolved.setdefault('%s:%s (unknown tree)' % (tree, ref.rstrip('.,;:)')), n)
+            elif tree in trees and not resolves(ref, trees[tree]):
                 xunresolved.setdefault('%s:%s' % (tree, ref.rstrip('.,;:)')), n)
     for ref, n in sorted(unresolved.items(), key=lambda kv: kv[1]):
         warnings.append('line %d: reference %s does not resolve to a heading' % (n, ref))
@@ -203,22 +218,56 @@ def check_refs(info, pathset, trees, warnings):
         warnings.append('line %d: cross-instance reference %s does not resolve' % (n, ref))
 
 
+def tree_name(path):
+    return os.path.basename(path)[:-3] if path.endswith('.md') else path
+
+
 def main(argv):
     instance = False
-    if argv and argv[0] == '--instance':
-        instance, argv = True, argv[1:]
+    tree_glob = None
+    unique_ns = set()
+    files = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == '--instance':
+            instance = True
+        elif a == '--trees' and i + 1 < len(argv):
+            tree_glob = argv[i + 1]
+            i += 1
+        elif a == '--unique-across' and i + 1 < len(argv):
+            unique_ns = {x for x in argv[i + 1].split(',') if x}
+            i += 1
+        else:
+            files.append(a)
+        i += 1
+    argv = files
     parsed = {}
     for path in argv:
         parsed[path] = parse(path)
 
+    # the universe of trees: the given files plus the files matching --trees
+    universe = {}  # real path -> (display path, paths)
+    for path, (errors, warnings, info) in parsed.items():
+        if info is not None:
+            universe[os.path.realpath(path)] = (path, {o[0] for o in info['objects'] if o[0]})
+    if tree_glob:
+        for g in sorted(glob.glob(tree_glob)):
+            rp = os.path.realpath(g)
+            if rp not in universe:
+                _, _, ginfo = parse(g)
+                if ginfo is not None:
+                    universe[rp] = (g, {o[0] for o in ginfo['objects'] if o[0]})
+    all_trees = {tree_name(disp): ps for disp, ps in universe.values()}
+
     # unique virtual paths
     seen_global = {}
-    trees = {}
+    trees = dict(all_trees)
     for path, (errors, warnings, info) in parsed.items():
         if info is None:
             continue
         paths = {o[0] for o in info['objects'] if o[0]}
-        trees[os.path.basename(path)[:-3] if path.endswith('.md') else path] = paths
+        trees[tree_name(path)] = paths
         seen = seen_global if instance else {}
         for p, start, _ in info['objects']:
             if p is None:
@@ -229,6 +278,17 @@ def main(argv):
                 errors.append('line %d: duplicate virtual path %s (first at %s)' % (start, p, where))
             else:
                 seen[key] = '%s:%d' % (path, start) if instance else 'line %d' % start
+
+    if unique_ns:
+        for path, (errors, warnings, info) in parsed.items():
+            if info is None:
+                continue
+            me = os.path.realpath(path)
+            for p, start, _ in info['objects']:
+                if p and p.count('/') >= 1 and p.split('/')[1] in unique_ns:
+                    for rp, (disp, ps) in universe.items():
+                        if rp != me and p in ps:
+                            errors.append('line %d: %s is also defined in %s (shared namespace)' % (start, p, disp))
 
     all_paths = set()
     if instance:
@@ -241,7 +301,7 @@ def main(argv):
             check_objects(info, warnings)
             check_text(info, warnings)
             mine = {o[0] for o in info['objects'] if o[0]}
-            check_refs(info, all_paths if instance else mine, trees, warnings)
+            check_refs(info, all_paths if instance else mine, trees, warnings, known_trees=bool(tree_glob))
         print('%s: %d error(s), %d warning(s)' % (path, len(errors), len(warnings)))
         for e in errors:
             print('  ERROR', e)
