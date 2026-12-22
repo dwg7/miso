@@ -1,0 +1,35 @@
+name: check
+
+# Checks that need no secrets and change nothing. Runs on pull requests and on pushes to main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # check_links.py and check_authors.py read the history
+
+      # Every example must pass with no warnings (they do today). To start softer, drop --strict.
+      - name: miso instances (examples)
+        run: python3 scripts/check_miso.py --strict examples/*.md
+
+      - name: broken file references in the Markdown
+        run: python3 scripts/check_links.py
+
+      - name: commit author addresses
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/check_authors.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            python3 scripts/check_authors.py "${{ github.sha }}"
+          else
+            python3 scripts/check_authors.py "${{ github.event.before }}" "${{ github.sha }}"
+          fi

@@ -17,6 +17,7 @@ Options:
                         `tree:/path` references may point to. Files matching
                         GLOB are read for their paths; only the given files
                         are reported. An unknown tree name becomes a warning.
+  --strict              exit with status 1 on warnings too (for CI)
   --unique-across A,B   virtual paths whose first segment is A or B must not be
                         defined in two different files of the trees (error).
                         Other namespaces (/system-record/ ...) may repeat.
@@ -224,6 +225,7 @@ def tree_name(path):
 
 def main(argv):
     instance = False
+    strict = False
     tree_glob = None
     unique_ns = set()
     files = []
@@ -232,6 +234,8 @@ def main(argv):
         a = argv[i]
         if a == '--instance':
             instance = True
+        elif a == '--strict':
+            strict = True
         elif a == '--trees' and i + 1 < len(argv):
             tree_glob = argv[i + 1]
             i += 1
@@ -307,7 +311,7 @@ def main(argv):
             print('  ERROR', e)
         for w in warnings:
             print('  WARN ', w)
-        if errors:
+        if errors or (strict and warnings):
             status = 1
     return status
 
