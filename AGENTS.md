@@ -41,6 +41,6 @@ python3 scripts/check_links.py
 
 ## コミット
 
-- author と committer は `18297+hfu@users.noreply.github.com`。**`hfu@users.noreply.github.com`(ID なし)は使わない**(別のアカウントの著者として表示される。CI が検査する)。
+- author と committer は `18297+hfu@users.noreply.github.com`。**`hfu@users.noreply.github.com`(ID なし)は使わない**(過去に、別のアカウントの著者として表示されたことがある。CI が検査する。GitHub の画面で作るマージコミットは、この ID なしのアドレスになるため、検査の対象外。PR のマージは、squash や rebase ではなく「Create a merge commit」を使う)。
 - メッセージの末尾に、Claude が使われたことを示す `Co-Authored-By` の行を付ける。force push はしない。
 - 決定を記録するときは、`DECISIONS.md` に 1 行足し、詳しい内容の置き場所へのリンクを添える。
