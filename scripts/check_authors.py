@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Fail if a commit in a range uses the ID-less noreply address (standard library only).
 
-`hfu@users.noreply.github.com` (without the numeric ID prefix) is tied to a different GitHub
-account; commits with it are shown there as another person's. Use
-`18297+hfu@users.noreply.github.com`. History before this check (4 early commits made on the
-GitHub web UI) is left as it is.
+The owner's rule is to commit with `18297+hfu@users.noreply.github.com`, not with
+`hfu@users.noreply.github.com` (without the numeric ID prefix), which has been shown as another
+account's in the past. History before this check is left as it is.
+
+Merge commits are not checked: a merge made with the GitHub web UI carries the ID-less address
+(seen with the merge of pull request #2; GitHub's API linked that commit to `hfu`), and the
+author cannot be chosen there. Squash and rebase merges on the web would still be reported.
 
 Usage:  python3 scripts/check_authors.py <base> <head>      # commits in base..head
         python3 scripts/check_authors.py <head>             # that single commit
@@ -23,7 +26,7 @@ def main(argv):
     else:
         print(__doc__)
         return 2
-    out = subprocess.run(['git', 'log', '--format=%h %ae %ce'] + rng, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['git', 'log', '--no-merges', '--format=%h %ae %ce'] + rng, capture_output=True, text=True, check=True).stdout
     bad = []
     for ln in out.split('\n'):
         if not ln:
