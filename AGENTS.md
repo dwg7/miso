@@ -45,5 +45,6 @@ python3 scripts/check_links.py
 ## コミット
 
 - author と committer は `18297+hfu@users.noreply.github.com`。**`hfu@users.noreply.github.com`(ID なし)は使わない**(過去に、別のアカウントの著者として表示されたことがある。CI が検査する。GitHub の画面で作るマージコミットは、この ID なしのアドレスになるため、検査の対象外。PR のマージは、squash や rebase ではなく「Create a merge commit」を使う)。
+- **AI が PR をマージするときは、作者アドレスを指定する**: `gh pr merge <番号> --merge --author-email 18297+hfu@users.noreply.github.com`。指定しないと、マージコミットの作者が ID なしのアドレスになる。マージ後に `gh api repos/dwg7/miso/commits/<SHA> --jq .commit.author.email` で確かめる。
 - メッセージの末尾に、Claude が使われたことを示す `Co-Authored-By` の行を付ける。force push はしない。
 - 決定を記録するときは、`DECISIONS.md` に 1 行足し、詳しい内容の置き場所へのリンクを添える。
