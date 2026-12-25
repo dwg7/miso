@@ -12,4 +12,5 @@ hfu の決定を、1 決定 1 行で記録する。**詳しい内容は、元の
 | D-005 | 2026-11-30 | 公開範囲は、インスタンス単位で 1 つ宣言する(オブジェクトごとの `classification` は採らない) | hfu | `CONCEPT.md` §2.4、§12-1、`FORMAT.md` §7 |
 | D-006 | 2026-11-30 | `volatile` は改名せず、欄(`status` / `result`)で区別する | hfu | `CONCEPT.md` §5.1 |
 | D-007 | 2026-11-30 | `CONCEPT.md` 自身を miso のインスタンスとして書くことは、当面行わない | hfu | `CONCEPT-REVISION-PROPOSAL.md` の「決定」 |
-| D-008 | 2026-12-23 | AI の作業の決まりを、リポジトリに置く(`AGENTS.md`、CI)。AI は `main` に直接 push せず、PR で提案し、hfu がマージする。CI は警告でも止める(`--strict`) | hfu(PR #2 のマージ) | `AGENTS.md`、`AI-RULES-REVIEW.md`。ブランチ保護(ルールセット)は、まだ設定していない(同文書 §7) |
+| D-008 | 2026-12-23 | AI の作業の決まりを、リポジトリに置く(`AGENTS.md`、CI)。AI は `main` に直接 push せず、PR で提案し、hfu がマージする(マージする人は **D-009 で変更**)。CI は警告でも止める(`--strict`) | hfu(PR #2 のマージ) | `AGENTS.md`、`AI-RULES-REVIEW.md`。ブランチ保護(ルールセット)は、まだ設定していない(同文書 §7) |
+| D-009 | 2026-12-24 | PR は立てるが、レビューとマージも担当の AI が行う(マージで確実にチェックする方針から、早く間違えて早く直す方針へ)。データの公開・削除、履歴の書き換え、設定の変更などは、hfu の承認のまま | hfu(cafebabe 経由の伝達を、2026-12-25 に miso の担当セッションで確認して採用) | `AGENTS.md` の「作業の流れ」。経緯は `dwg7/cafebabe` の `CLAUDE.md`(D22) |
